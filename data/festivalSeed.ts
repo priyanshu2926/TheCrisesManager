@@ -36,10 +36,13 @@ export const volunteers: Volunteer[] = volunteerNames.map((name, index) => ({
   availableSlots: [...slots],
 }));
 
-type EventDefinition = Pick<
-  FestivalEvent,
-  'id' | 'name' | 'priority' | 'expectedAttendance' | 'minVolunteers' | 'operatingCost' | 'slot' | 'venueId'
->;
+type EventDefinition = Omit<
+  Pick<
+    FestivalEvent,
+    'id' | 'name' | 'priority' | 'expectedAttendance' | 'minVolunteers' | 'operatingCost' | 'slot' | 'venueId'
+  >,
+  'venueId'
+> & { venueId: string };
 
 const eventDefinitions: EventDefinition[] = [
   { id: 'EVT-01', name: 'Festival Opening Ceremony', priority: 'CRITICAL', expectedAttendance: 1700, minVolunteers: 6, operatingCost: 16000, slot: 'S1', venueId: 'VEN-01' },
