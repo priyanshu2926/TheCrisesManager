@@ -5,50 +5,21 @@ import Link from 'next/link';
 import { Activity, ArrowUpRight } from 'lucide-react';
 import { ChangeLogPanel } from '../components/ChangeLogPanel';
 import { DisruptionBar } from '../components/DisruptionBar';
+import { ExportModal } from '../components/ExportModal';
 import { KpiStrip } from '../components/KpiStrip';
 import { ScheduleTable } from '../components/ScheduleTable';
-import { festivalSeed } from '../data/festivalSeed';
-import { applyDisruption, PRESET_DISRUPTIONS } from '../lib/disruptions';
-import { attachScore } from '../lib/scoring';
-import { buildFeasibleBaseline } from '../lib/scheduler';
+import { advanceSimulation, createBaseline, createStateAtStep } from '../lib/simulation';
+import { PRESET_DISRUPTIONS } from '../lib/disruptions';
 import type { SimulationState } from '../types/festival';
 
 type Action = { type: 'NEXT' } | { type: 'RESET' } | { type: 'GO_TO_STEP'; step: number };
 
-function createBaseline(): SimulationState {
-  const baseline = buildFeasibleBaseline(
-    festivalSeed.venues,
-    festivalSeed.volunteers,
-    festivalSeed.events,
-    festivalSeed.totalBudget,
-  );
-  return attachScore({
-    step: 0,
-    totalBudget: festivalSeed.totalBudget,
-    totalSpend: baseline.totalSpend,
-    remainingFunds: baseline.remainingFunds,
-    unassignedVolunteers: baseline.unassignedVolunteers,
-    venues: festivalSeed.venues,
-    volunteers: festivalSeed.volunteers,
-    events: baseline.events,
-    changeLog: baseline.changeLog,
-    score: { completedEvents: 0, budgetEfficiency: 0, resourceAllocation: 0, adaptation: 0, consistency: 0, total: 0 },
-  });
-}
-
-function advance(state: SimulationState): SimulationState {
-  const disruption = PRESET_DISRUPTIONS[state.step];
-  return disruption ? attachScore(applyDisruption(state, disruption)) : state;
-}
-
 function reducer(state: SimulationState, action: Action): SimulationState {
   if (action.type === 'RESET') return createBaseline();
-  if (action.type === 'NEXT') return advance(state);
+  if (action.type === 'NEXT') return advanceSimulation(state);
   const targetStep = Math.max(0, Math.min(PRESET_DISRUPTIONS.length, action.step));
   if (targetStep === state.step) return state;
-  let replayed = createBaseline();
-  while (replayed.step < targetStep) replayed = advance(replayed);
-  return replayed;
+  return createStateAtStep(targetStep);
 }
 
 export default function HomePage() {
@@ -66,9 +37,12 @@ export default function HomePage() {
               <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">Command Center</h1>
             </div>
           </div>
-          <Link href="/venues" className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white">
-            Venue matrix <ArrowUpRight aria-hidden="true" className="size-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <ExportModal state={state} />
+            <Link href={`/venues?step=${state.step}`} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white">
+              Venue matrix <ArrowUpRight aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
         </header>
 
         <KpiStrip state={state} />
