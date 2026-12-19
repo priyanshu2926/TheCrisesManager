@@ -1,11 +1,11 @@
 import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 
 const steps = [
-  'Baseline',
-  '1: Speaker Cancels',
-  '2: Two Venues Close',
-  '3: Sponsor Withdraws (-30% Budget)',
-  'Demo: 200-Seat Workshop Crisis',
+  { short: 'Baseline', detail: 'Feasible opening plan' },
+  { short: 'Speaker out', detail: 'Keynote cancelled' },
+  { short: 'Venues close', detail: 'Two halls offline' },
+  { short: 'Budget −30%', detail: 'Sponsor withdraws' },
+  { short: 'Workshop crisis', detail: '200 vs 120 / 220' },
 ];
 
 interface DisruptionBarProps {
@@ -16,56 +16,76 @@ interface DisruptionBarProps {
 }
 
 export function DisruptionBar({ activeStep, onSelectStep, onNext, onReset }: DisruptionBarProps) {
+  const atEnd = activeStep >= steps.length - 1;
+
   return (
-    <section aria-label="Disruption controls" className="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-5">
-      <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
+    <section aria-label="Disruption controls" className="panel animate-rise-delay-2 rounded-2xl p-5">
+      <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Simulation timeline</p>
-          <h2 className="mt-1 text-lg font-semibold text-white">Disruption control</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted">Crisis timeline</p>
+          <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink">Walk the disruptions</h2>
+          <p className="mt-1 max-w-xl text-sm text-muted">
+            Judges: Reset → Next Update four times → skim the change log → Export.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {steps.map((label, index) => {
-            const active = activeStep === index;
-            const complete = activeStep > index;
-            return (
+          <button
+            type="button"
+            onClick={onReset}
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-panel-strong px-4 py-2.5 text-sm font-semibold text-ink-soft transition hover:border-line-strong"
+          >
+            <RotateCcw aria-hidden="true" className="size-4" /> Reset
+          </button>
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={atEnd}
+            className="inline-flex items-center gap-2 rounded-xl bg-signal px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+          >
+            {atEnd ? 'Demo complete' : 'Next Update'}
+            {!atEnd && <ArrowRight aria-hidden="true" className="size-4" />}
+          </button>
+        </div>
+      </div>
+
+      <ol className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+        {steps.map((step, index) => {
+          const active = activeStep === index;
+          const complete = activeStep > index;
+          return (
+            <li key={step.short}>
               <button
-                key={label}
                 type="button"
                 aria-current={active ? 'step' : undefined}
                 onClick={() => onSelectStep(index)}
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium transition ${
+                className={`flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left transition ${
                   active
-                    ? 'border-emerald-400/50 bg-emerald-400/10 text-emerald-200'
+                    ? 'border-signal bg-signal-soft'
                     : complete
-                      ? 'border-emerald-900 bg-emerald-950/40 text-emerald-400'
-                      : 'border-slate-700 bg-slate-950/60 text-slate-400 hover:border-slate-500 hover:text-slate-200'
+                      ? 'border-saved/40 bg-saved-soft'
+                      : 'border-line bg-panel-strong hover:border-line-strong'
                 }`}
               >
-                {complete && <Check aria-hidden="true" className="size-3.5" />}
-                {label}
+                <span
+                  className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
+                    active
+                      ? 'bg-signal text-white'
+                      : complete
+                        ? 'bg-saved text-white'
+                        : 'bg-paper text-muted'
+                  }`}
+                >
+                  {complete ? <Check aria-hidden="true" className="size-3.5" /> : index}
+                </span>
+                <span>
+                  <span className="block text-sm font-bold text-ink">{step.short}</span>
+                  <span className="mt-0.5 block text-xs text-muted">{step.detail}</span>
+                </span>
               </button>
-            );
-          })}
-        </div>
-      </div>
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-4">
-        <p className="mr-auto text-sm text-slate-400">Active step <span className="font-semibold text-white">{activeStep}/4</span></p>
-        <button
-          type="button"
-          onClick={onReset}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800"
-        >
-          <RotateCcw aria-hidden="true" className="size-4" /> Reset
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          disabled={activeStep >= steps.length - 1}
-          className="inline-flex items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
-        >
-          Next Update <ArrowRight aria-hidden="true" className="size-4" />
-        </button>
-      </div>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

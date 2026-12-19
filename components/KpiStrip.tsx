@@ -8,41 +8,74 @@ export function KpiStrip({ state }: { state: SimulationState }) {
   const audit = checkAuditConsistency(state);
   const validation = validateSchedule(state);
   const invalidEvents = new Set(
-    validation.violations.flatMap((violation) => violation.eventId === null ? [] : [violation.eventId]),
+    validation.violations.flatMap((violation) => (violation.eventId === null ? [] : [violation.eventId])),
   );
   const overBudget = validation.violations.some((violation) => violation.code === 'BUDGET_EXCEEDED');
   const feasibleCount = state.events.filter(
     (event) => event.status !== 'CANCELLED' && !invalidEvents.has(event.id) && !overBudget,
   ).length;
+
   const metrics = [
-    { label: 'Total budget', value: formatINR(state.totalBudget), icon: Wallet, tone: 'text-violet-300' },
-    { label: 'Total spend', value: formatINR(state.totalSpend), icon: Banknote, tone: 'text-sky-300' },
+    { label: 'Budget', value: formatINR(state.totalBudget), icon: Wallet, tone: 'text-info' },
+    { label: 'Spend', value: formatINR(state.totalSpend), icon: Banknote, tone: 'text-ink' },
     {
-      label: 'Remaining funds',
+      label: 'Remaining',
       value: formatINR(state.remainingFunds),
       icon: Activity,
-      tone: state.remainingFunds < 0 ? 'text-rose-300' : 'text-emerald-300',
+      tone: state.remainingFunds < 0 ? 'text-signal' : 'text-saved',
     },
-    { label: 'Unassigned volunteers', value: state.unassignedVolunteers.length.toLocaleString('en-IN'), icon: UsersRound, tone: 'text-amber-300' },
-    { label: 'Feasible events', value: `${feasibleCount}/${state.events.length}`, icon: CalendarCheck2, tone: 'text-emerald-300' },
-    { label: 'Live case score', value: `${state.score.total.toFixed(1)} / 100`, icon: BadgeCheck, tone: 'text-sky-300' },
+    {
+      label: 'Unassigned staff',
+      value: state.unassignedVolunteers.length.toLocaleString('en-IN'),
+      icon: UsersRound,
+      tone: 'text-warn',
+    },
+    {
+      label: 'Feasible events',
+      value: `${feasibleCount}/${state.events.length}`,
+      icon: CalendarCheck2,
+      tone: 'text-saved',
+    },
+    {
+      label: 'Case score',
+      value: `${state.score.total.toFixed(1)}`,
+      icon: BadgeCheck,
+      tone: 'text-info',
+      suffix: '/100',
+    },
   ];
 
   return (
-    <section aria-label="Festival key performance indicators" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
-      {metrics.map(({ label, value, icon: Icon, tone }) => (
-        <article key={label} className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-lg shadow-black/10">
+    <section
+      aria-label="Festival key performance indicators"
+      className="animate-rise-delay-1 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7"
+    >
+      {metrics.map(({ label, value, icon: Icon, tone, suffix }) => (
+        <article key={label} className="panel min-w-0 rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</p>
             <Icon aria-hidden="true" className={`size-4 shrink-0 ${tone}`} />
           </div>
-          <p className={`mt-3 truncate text-lg font-semibold tabular-nums ${tone}`}>{value}</p>
+          <p className={`mt-3 truncate font-display text-2xl font-bold tabular-nums leading-none ${tone}`}>
+            {value}
+            {suffix ? <span className="ml-1 text-sm font-semibold text-muted">{suffix}</span> : null}
+          </p>
         </article>
       ))}
-      <article className={`rounded-2xl border p-4 ${audit.isConsistent ? 'border-emerald-900 bg-emerald-950/40' : 'border-rose-900 bg-rose-950/40'}`}>
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Audit consistency</p>
-        <div className={`mt-3 inline-flex items-center gap-2 text-sm font-semibold ${audit.isConsistent ? 'text-emerald-300' : 'text-rose-300'}`}>
-          <span className={`size-2 rounded-full ${audit.isConsistent ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+      <article
+        className={`rounded-2xl border p-4 shadow-[var(--shadow)] ${
+          audit.isConsistent
+            ? 'border-saved/30 bg-saved-soft'
+            : 'border-signal/30 bg-signal-soft'
+        }`}
+      >
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Audit</p>
+        <div
+          className={`mt-3 inline-flex items-center gap-2 font-display text-lg font-bold ${
+            audit.isConsistent ? 'text-saved' : 'text-signal'
+          }`}
+        >
+          <span className={`size-2 rounded-full ${audit.isConsistent ? 'bg-saved' : 'bg-signal'}`} />
           {audit.isConsistent ? 'PASS' : `FAIL · ${audit.issues.length}`}
         </div>
       </article>

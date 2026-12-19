@@ -17,20 +17,27 @@ export default async function VenuesPage({ searchParams }: PageProps) {
   const state = createStateAtStep(targetStep);
 
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-6 sm:px-6 lg:px-8">
+    <main className="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1800px] space-y-5">
-        <header className="flex flex-wrap items-center justify-between gap-4">
+        <header className="panel flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
           <div className="flex items-center gap-3">
-            <div className="grid size-11 place-items-center rounded-xl border border-sky-400/20 bg-sky-400/10 text-sky-300">
+            <div className="grid size-11 place-items-center rounded-xl bg-info-soft text-info">
               <MapPinned aria-hidden="true" className="size-5" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-400">Festival operations · Step {state.step}</p>
-              <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">Venue & Volunteer Matrix</h1>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted">
+                The Crisis Manager · Step {state.step}
+              </p>
+              <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                Venue & volunteer matrix
+              </h1>
             </div>
           </div>
-          <Link href="/" className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white">
-            <ArrowLeft aria-hidden="true" className="size-4" /> Command Center
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-panel-strong px-4 py-2.5 text-sm font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" /> Back to crisis desk
           </Link>
         </header>
         <VenueMatrix state={state} />
