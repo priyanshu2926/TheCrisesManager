@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { EventPriority, EventStatus, FestivalEvent, Venue } from '../types/festival';
+import { Pencil } from 'lucide-react';
 import { formatINR } from './format';
 
 type StatusFilter = EventStatus | 'ALL' | 'CHANGED';
@@ -24,11 +25,13 @@ export function ScheduleTable({
   venues,
   changedEventIds = [],
   step = 0,
+  onEditEvent,
 }: {
   events: FestivalEvent[];
   venues: Venue[];
   changedEventIds?: string[];
   step?: number;
+  onEditEvent?: (eventId: string) => void;
 }) {
   const changedSet = useMemo(() => new Set(changedEventIds), [changedEventIds]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(step > 0 ? 'CHANGED' : 'ALL');
@@ -109,6 +112,7 @@ export function ScheduleTable({
               <th className="px-3 py-3 font-semibold">Staffing</th>
               <th className="px-3 py-3 font-semibold">Cost</th>
               <th className="px-3 py-3 font-semibold">Status</th>
+              {onEditEvent ? <th className="px-4 py-3 font-semibold"><span className="sr-only">Edit</span></th> : null}
             </tr>
           </thead>
           <tbody className="divide-y divide-line/80">
@@ -153,12 +157,25 @@ export function ScheduleTable({
                       {event.status}
                     </span>
                   </td>
+                  {onEditEvent ? (
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => onEditEvent(event.id)}
+                        disabled={event.status === 'COMPLETED' || event.status === 'CANCELLED'}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel-strong px-2.5 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                        aria-label={`Edit ${event.name}`}
+                      >
+                        <Pencil aria-hidden="true" className="size-3.5" /> Edit
+                      </button>
+                    </td>
+                  ) : null}
                 </tr>
               );
             })}
             {filteredEvents.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-12 text-center text-sm text-muted">
+                <td colSpan={onEditEvent ? 8 : 7} className="px-4 py-12 text-center text-sm text-muted">
                   No events match these filters.
                 </td>
               </tr>

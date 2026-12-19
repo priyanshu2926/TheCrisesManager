@@ -106,7 +106,8 @@ export function applyManualAssignment(
   const next = cloneSimulationState(state, state.step);
   const event = next.events.find((item) => item.id === eventId);
   if (!event) throw new Error(`Unknown event ${eventId}.`);
-  const venue = next.venues.find((item) => item.id === venueId) as Venue;
+  const venue = next.venues.find((item) => item.id === venueId);
+  if (!venue) throw new Error(`Unknown venue ${venueId}.`);
   const index = next.events.findIndex((item) => item.id === eventId);
   const previousCost = event.totalCost;
   const moved = event.venueId !== venueId || event.slot !== slot;
