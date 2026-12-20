@@ -12,7 +12,8 @@ A constraint-solving festival operations dashboard that generates a feasible bas
 
 ## 3. Out of Scope (Do Not Build)
 - User authentication, login screens, or role-based team permissions.
-- External database persistence or backend APIs (keep state deterministic in-memory with JSON seed data + optional `localStorage` reset).
+- External database persistence or backend APIs (keep state 
+y in-memory with JSON seed data + optional `localStorage` reset).
 - Real-time notifications, emails, or SMS alerts for volunteers/attendees.
 - Complex drag-and-drop Gantt charts or 3D venue maps.
 - Multi-day/multi-festival tenancy or payment gateway integrations.
